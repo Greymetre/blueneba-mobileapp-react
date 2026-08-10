@@ -266,70 +266,19 @@ const Home = () => {
     try {
       setHomeLoading(true);
       const token = store.getState()?.auth?.token;
-      const today = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date());
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      };
-      const getTodayAttendance = (type: 'normal' | 'leave' | 'holiday') =>
-        axios.get('https://blueneba.fieldkonnect.io/api/getAllUserPunchInOut', {
-          headers,
-          validateStatus: status => status >= 200 && status < 500,
-          params: {
-            type,
-            page: 1,
-            pageSize: 1000,
-            start_date: today,
-            end_date: today,
-            search_name: '',
-            status: '',
-          },
-        });
-
-      const [normalResponse, leaveResponse] = await Promise.all([
-        getTodayAttendance('normal'),
-        getTodayAttendance('leave'),
-      ]);
-      const normalBody = normalResponse?.data || {};
-      const normalRows = Array.isArray(normalBody?.data) ? normalBody.data : [];
-      const leaveRows = Array.isArray(leaveResponse?.data?.data) ? leaveResponse.data.data : [];
-      const hierarchyUsers = Array.isArray(normalBody?.users) ? normalBody.users : [];
-      const getUserKey = (row: any, index: number) => String(
-        row?.user_id ?? row?.users?.id ?? row?.employee_id ?? row?.id ?? `row-${index}`,
-      );
-      const punchedInUsers = new Set(normalRows.reduce((keys: string[], row: any, index: number) => {
-        const punchIn = String(row?.punch_in || row?.punchin_time || row?.punchin_date || '').trim();
-        if (punchIn && punchIn !== '-') keys.push(getUserKey(row, index));
-        return keys;
-      }, []));
-      const actualLeaveRows = leaveRows.filter((row: any) => {
-        const workingType = String(row?.working_type || row?.leave_type || row?.type || '').toLowerCase();
-        const status = String(row?.status || '').toLowerCase();
-        return row?.is_leave === true
-          || row?.leave_id != null
-          || workingType.includes('leave')
-          || status === 'leave';
+      const response = await axios.get('https://blueneba.fieldkonnect.io/api/dashboard_summary', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json',
+        },
       });
-      const leaveUsers = new Set(actualLeaveRows.map((row: any, index: number) => getUserKey(row, index)));
-      const hierarchyUserCount = new Set(hierarchyUsers.map((row: any, index: number) => getUserKey(row, index))).size;
-      const normalUserCount = new Set(normalRows.map((row: any, index: number) => getUserKey(row, index))).size;
-      const totalUsers = Number(normalBody?.total_users || hierarchyUserCount || normalUserCount);
-      const punchedInCount = punchedInUsers.size;
-      const leaveCount = leaveUsers.size;
-
-      setHomeData({
-        total_users: totalUsers,
-        total_punch_in: punchedInCount,
-        total_not_punch_in: Math.max(0, totalUsers - punchedInCount),
-        total_leave_today: leaveCount,
-      });
-    } catch (err) {
-      console.log('Failed to fetch home data:', err);
+      const summary = response?.data?.data;
+      if (!summary || response?.data?.status !== 'success') {
+        throw new Error(response?.data?.message || 'Invalid dashboard summary response');
+      }
+      setHomeData(summary);
+    } catch (err: any) {
+      console.log('Failed to fetch home data:', err?.response?.data || err);
       setHomeData(null);
     } finally {
       setHomeLoading(false);
