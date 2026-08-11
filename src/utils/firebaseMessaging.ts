@@ -1,12 +1,23 @@
 import {PermissionsAndroid, Platform} from 'react-native';
 import {
-  AuthorizationStatus, getInitialNotification, getMessaging,
-  getToken, onMessage, onNotificationOpenedApp, registerDeviceForRemoteMessages,
+  AuthorizationStatus, getAPNSToken, getInitialNotification, getMessaging,
+  getToken, onMessage, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages,
   requestPermission, type FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 import notifee, {AndroidImportance, AndroidStyle, EventType} from '@notifee/react-native';
 
 const CHANNEL_ID = 'field-connect-notifications';
+const APNS_TOKEN_ATTEMPTS = 10;
+const APNS_TOKEN_RETRY_DELAY = 300;
+
+const delay = (milliseconds: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, milliseconds));
+
+const asRemoteImageUrl = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const candidate = value.trim();
+  return /^https?:\/\//i.test(candidate) ? candidate : undefined;
+};
 
 const requestNotificationPermission = async () => {
   if (Platform.OS === 'android') {
@@ -20,9 +31,21 @@ const requestNotificationPermission = async () => {
 export const getFcmToken = async (): Promise<string | null> => {
   try {
     const messaging = getMessaging();
-    await requestNotificationPermission();
     if (Platform.OS === 'ios') {
       await registerDeviceForRemoteMessages(messaging);
+    }
+    const permissionGranted = await requestNotificationPermission();
+    if (!permissionGranted) return null;
+    if (Platform.OS === 'ios') {
+      let apnsToken = await getAPNSToken(messaging);
+      for (let attempt = 1; !apnsToken && attempt < APNS_TOKEN_ATTEMPTS; attempt += 1) {
+        await delay(APNS_TOKEN_RETRY_DELAY);
+        apnsToken = await getAPNSToken(messaging);
+      }
+      if (!apnsToken) {
+        console.warn('Unable to retrieve FCM token: APNs registration did not return a token.');
+        return null;
+      }
     }
     return (await getToken(messaging)) || null;
   } catch (error) {
@@ -34,9 +57,10 @@ export const getFcmToken = async (): Promise<string | null> => {
 const displayForegroundNotification = async (message: FirebaseMessagingTypes.RemoteMessage) => {
   const title = message.notification?.title || String(message.data?.title || 'Blueneba');
   const body = message.notification?.body || String(message.data?.body || 'You have a new notification.');
-  const image = message.notification?.android?.imageUrl
-    || message.notification?.apple?.imageUrl
-    || (message.data?.image ? String(message.data.image) : undefined);
+  // The current backend uses data.image for the notification model (for
+  // example "lead" or "task"), not necessarily for a remote image URL.
+  const image = asRemoteImageUrl(message.notification?.android?.imageUrl)
+    || asRemoteImageUrl(message.data?.image);
   const channelId = await notifee.createChannel({id: CHANNEL_ID, name: 'FieldConnect Notifications', importance: AndroidImportance.HIGH});
   await notifee.displayNotification({
     title, body, data: message.data,
@@ -54,6 +78,9 @@ const displayForegroundNotification = async (message: FirebaseMessagingTypes.Rem
 
 export const subscribeToForegroundNotifications = () =>
   onMessage(getMessaging(), message => displayForegroundNotification(message).catch(error => console.warn('Unable to display notification:', error)));
+
+export const subscribeToFcmTokenRefresh = (onRefresh: (token: string) => void) =>
+  onTokenRefresh(getMessaging(), onRefresh);
 
 export const subscribeToNotificationPresses = (onPress: () => void) => {
   const messaging = getMessaging();

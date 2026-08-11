@@ -30,7 +30,6 @@ import AttendanceCard from '../../components/atoms/AttendanceCard'
 import { attendanceData } from '../../utils/CommanFunction'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { startLiveLocationTracking, stopLiveLocationTracking } from '../../services/liveLocationService'
-import { APP_VERSION, compareVersions } from '../../utils/appVersion'
 import NotificationBell from '../../components/NotificationBell'
 import PrimaryShineChip from '../../components/atoms/PrimaryShineChip'
 import { getLeadsApi, getLeadTasksApi, getOtherTasksApi } from '../../api/query/LeadApi'
@@ -243,7 +242,6 @@ const Home = () => {
       fetchHomeData();
       fetchLeadCounts();
       fetchTaskCounts();
-      checkAppVersion();
 
       const attendanceRefreshTimer = setInterval(() => {
         fetchPunchInStatus();
@@ -735,59 +733,6 @@ const Home = () => {
     setFilteredUsers(filtered);
   }, [userSearchText, users]);
 
-
-  const checkAppVersion = async () => {
-    try {
-
-      const token = store.getState()?.auth?.token;
-
-      const response = await axios.get(
-        'https://blueneba.fieldkonnect.io/api/getAppVersion',
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/json',
-          },
-        }
-      );
-
-      // ======================================
-      // CURRENT APP VERSION
-      // ======================================
-      const CURRENT_VERSION = APP_VERSION;
-
-      // ======================================
-      // SERVER VERSION
-      // ======================================
-      const SERVER_VERSION =
-        Platform.OS === 'ios'
-          ? response?.data?.data?.ios_version
-          : response?.data?.data?.android_version;
-
-      console.log('Current Version:', CURRENT_VERSION);
-      console.log('Server Version:', SERVER_VERSION);
-
-      // ======================================
-      // VERSION CHECK
-      // ======================================
-      if (SERVER_VERSION && compareVersions(SERVER_VERSION, CURRENT_VERSION) > 0) {
-
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'ForceUpdateScreen',
-            },
-          ],
-        });
-
-        return;
-      }
-
-    } catch (error) {
-      console.log('Version check error:', error);
-    }
-  };
 
   return (
     <View style={[styles.container,]}>

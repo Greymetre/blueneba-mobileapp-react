@@ -5,9 +5,9 @@
  * @format
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Platform, StatusBar, View } from 'react-native';
+import { AppState, Platform, StatusBar, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -34,24 +34,38 @@ import {
 } from './src/services/liveLocationService';
 import {
   subscribeToForegroundNotifications,
+  subscribeToFcmTokenRefresh,
   subscribeToNotificationPresses,
 } from './src/utils/firebaseMessaging';
 import {subscribeToMobileSessionSync, syncMobileSession} from './src/services/mobileSessionSync';
-;
+import {isForceUpdateRequired} from './src/services/forceUpdateService';
+import ForceUpdateScreen from './src/screens/Login/ForceUpdateScreen';
 
 
 const queryClient = new QueryClient();
 
 const App = () => {
   const [loading, setLoading] = useState(true);
+  const [forceUpdateRequired, setForceUpdateRequired] = useState(false);
   const loadingRef = React.useRef(true);
+  const forceUpdateRequiredRef = React.useRef(false);
   const pendingNotificationNavigationRef = React.useRef(false);
   // const navigationRef = React.useRef<NavigationContainerRef<any>>(null);
   //  const navigationRef = createNavigationContainerRef();
 
+  const checkForForceUpdate = useCallback(async () => {
+    try {
+      const updateRequired = await isForceUpdateRequired();
+      forceUpdateRequiredRef.current = updateRequired;
+      setForceUpdateRequired(updateRequired);
+    } catch (error) {
+      console.warn('Unable to check required app version:', error);
+    }
+  }, []);
+
   useEffect(() => {
     const openNotificationList = () => {
-      if (!loadingRef.current && navigationRef.isReady()) {
+      if (!loadingRef.current && !forceUpdateRequiredRef.current && navigationRef.isReady()) {
         navigationRef.navigate('Notifications');
         pendingNotificationNavigationRef.current = false;
       } else {
@@ -61,28 +75,46 @@ const App = () => {
     const unsubscribeForeground = subscribeToForegroundNotifications();
     const unsubscribePresses = subscribeToNotificationPresses(openNotificationList);
 
-    setTimeout(() => {
-      loadingRef.current = false;
-      setLoading(false);
+    const startupTimer = setTimeout(() => {
+      checkForForceUpdate()
+        .finally(() => {
+          loadingRef.current = false;
+          setLoading(false);
+        });
     }, 2000);
 
     return () => {
+      clearTimeout(startupTimer);
       unsubscribeForeground();
       unsubscribePresses();
     };
-  }, []);
+  }, [checkForForceUpdate]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active' && !loadingRef.current) {
+        void checkForForceUpdate();
+      }
+    });
+
+    return () => subscription.remove();
+  }, [checkForForceUpdate]);
 
   useEffect(() => subscribeToMobileSessionSync(), []);
 
+  useEffect(() => subscribeToFcmTokenRefresh(() => {
+    void syncMobileSession(true);
+  }), []);
+
   useEffect(() => {
-    if (!loading && navigationRef.isReady() && pendingNotificationNavigationRef.current) {
+    if (!loading && !forceUpdateRequired && navigationRef.isReady() && pendingNotificationNavigationRef.current) {
       const timer = setTimeout(() => {
         navigationRef.navigate('Notifications');
         pendingNotificationNavigationRef.current = false;
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [loading]);
+  }, [forceUpdateRequired, loading]);
 
   const initializeAfterRehydrate = () => {
     void runAndroidFirstTimeLiveLocationSetup();
@@ -132,7 +164,7 @@ const App = () => {
                     ref={navigationRef}
                     theme={MyTheme}
                     onReady={() => {
-                      if (!loadingRef.current && pendingNotificationNavigationRef.current) {
+                      if (!loadingRef.current && !forceUpdateRequired && pendingNotificationNavigationRef.current) {
                         navigationRef.navigate('Notifications');
                         pendingNotificationNavigationRef.current = false;
                       }
@@ -140,7 +172,11 @@ const App = () => {
                     }}
                   >
 
-                    {loading ? <SplashScreen /> : <Routes />}
+                    {loading
+                      ? <SplashScreen />
+                      : forceUpdateRequired
+                        ? <ForceUpdateScreen />
+                        : <Routes />}
                   </NavigationContainer>
 
                   <Toast config={toastConfig} visibilityTime={1500} />

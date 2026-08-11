@@ -25,6 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     reactNativeFactory = factory
 
     UNUserNotificationCenter.current().delegate = self
+    application.registerForRemoteNotifications()
 
     window = UIWindow(frame: UIScreen.main.bounds)
 

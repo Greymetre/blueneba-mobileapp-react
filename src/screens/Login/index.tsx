@@ -18,6 +18,7 @@ import { initializeLiveLocationTracking } from '../../services/liveLocationServi
 import { APP_BUILD_NUMBER, APP_VERSION } from '../../utils/appVersion';
 import { getDeviceName, getUniqueDeviceId } from '../../utils/deviceIdentity';
 import { getFcmToken } from '../../utils/firebaseMessaging';
+import { syncMobileSession } from '../../services/mobileSessionSync';
 
 type LoginFormValues = {
   email: string;
@@ -78,6 +79,7 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
         Toast.show({ type: 'success', text1: res?.data?.message || 'Login successful', visibilityTime: 5000 });
 
         dispatch(setToken(res?.data?.userinfo?.access_token));
+        void syncMobileSession(true);
         void initializeLiveLocationTracking().catch(error => {
           console.warn('Live location initialization failed:', error);
         });

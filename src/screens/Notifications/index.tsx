@@ -4,7 +4,7 @@ import {NavigationProp, ParamListBase, useFocusEffect, useNavigation} from '@rea
 import {SafeAreaView} from 'react-native-safe-area-context';
 import AppText from '../../components/AppText/AppText';
 import {colors} from '../../utils/Colors';
-import {AppNotification, getNotifications, markNotificationRead} from '../../api/query/NotificationApi';
+import {AppNotification, getNotifications, markLeadNotificationRead} from '../../api/query/NotificationApi';
 import NotificationRow from '../../components/NotificationRow';
 import {groupNotificationsByDate} from '../../utils/notificationSections';
 
@@ -111,7 +111,7 @@ const Notifications = () => {
     if (!item.read) {
       setReadingId(item.id);
       try {
-        await markNotificationRead(item.id);
+        await markLeadNotificationRead(item);
         setItems(current => current.map(value => value.id === item.id ? {...value, read: true} : value));
       } catch {
         // Still allow the destination to open if marking read fails.
