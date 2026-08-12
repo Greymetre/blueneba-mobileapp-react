@@ -4,8 +4,9 @@ import store from '../components/redux/Store';
 import { logout, setToken, setUser } from '../components/redux/slice/AuthSlice';
 import { navigationRef } from '../services/NavigationService';
 import { attachAxiosLogging } from './ApiLogger';
-export const BASE_URL = 'https://blueneba.fieldkonnect.io/';
-export const IMAGE_BASE_URL = 'https://blueneba.fieldkonnect.io/public/uploads/';
+export const BASE_URL = 'https://indicsolar.fieldkonnect.io/api/';
+export const BASE_IMAGE_URL = 'https://indicsolar.fieldkonnect.io/public/uploads/';
+export const IMAGE_BASE_URL = BASE_IMAGE_URL;
 // export const BASE_URL = 'http://127.0.0.1:8000/';
 
 /**
@@ -20,24 +21,26 @@ export const resolveMediaUrl = (value?: string | null): string => {
   if (/^https?:\/\//i.test(path)) return path;
   if (path.startsWith('//')) return `https:${path}`;
 
-  const baseUrl = BASE_URL.replace(/\/+$/, '');
+  const siteUrl = new URL(BASE_URL).origin;
   const normalizedPath = path.replace(/^\/+/, '');
 
   if (normalizedPath.startsWith('public/') || normalizedPath.startsWith('storage/')) {
-    return `${baseUrl}/${normalizedPath}`;
+    return `${siteUrl}/${normalizedPath}`;
   }
 
   if (normalizedPath.startsWith('uploads/')) {
-    return `${baseUrl}/public/${normalizedPath}`;
+    return `${siteUrl}/public/${normalizedPath}`;
   }
 
-  return `${baseUrl}/public/storage/${normalizedPath}`;
+  return `${siteUrl}/public/storage/${normalizedPath}`;
 };
 
 const axiosClient = axios.create({ baseURL: BASE_URL });
 attachAxiosLogging(axiosClient, 'axiosClient');
 
 axiosClient.interceptors.request.use(async config => {
+  // Older call sites include an `api/` prefix. BASE_URL already includes it.
+  config.url = config.url?.replace(/^\/?api\//, '');
   const token = store.getState()?.auth?.token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

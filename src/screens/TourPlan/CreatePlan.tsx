@@ -127,7 +127,7 @@ const CreatePlan = ({ navigation, route }: any) => {
 
     setSubmitting(true);
     try {
-      const response = await fetch(`${BASE_URL}api/tour/add?${params.toString()}`, {
+      const response = await fetch(`${BASE_URL}tour/add?${params.toString()}`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',

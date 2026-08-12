@@ -30,7 +30,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     window = UIWindow(frame: UIScreen.main.bounds)
 
     factory.startReactNative(
-      withModuleName: "Blueneba",
+      withModuleName: "IndicSolar",
       in: window,
       launchOptions: launchOptions
     )

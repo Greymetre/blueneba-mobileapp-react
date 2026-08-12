@@ -94,9 +94,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.blueneba.app"
+    namespace "com.fieldkonnect.indicsolar"
     defaultConfig {
-        applicationId "com.blueneba.app"
+        applicationId "com.fieldkonnect.indicsolar"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -20,7 +20,7 @@ interface BeatItem {
     is_today: boolean;
 }
 
-const API_BASE = 'https://blueneba.fieldkonnect.io/api';
+const API_BASE = 'https://indicsolar.fieldkonnect.io/api';
 
 const BeatsScreen = () => {
     const navigation = useNavigation<NavigationProp<ParamListBase>>();

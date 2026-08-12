@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Pressable, Linking, Platform } from 'react-native';
+import React, {useState} from 'react';
+import {ActivityIndicator, View, Pressable, Linking, Platform} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
@@ -7,19 +7,28 @@ import { styles } from './styles';
 import AppText from '../../components/AppText/AppText';
 import { colors } from '../../utils/Colors';
 
-const PLAY_STORE_URL =
-  Platform.OS == "android" 
-  ? 'https://play.google.com/store/apps/details?id=com.blueneba.app'
-  : 'https://apps.apple.com/us/search?term=blueneba';
+const DEFAULT_STORE_URL =
+  Platform.OS === 'android'
+  ? 'https://play.google.com/store/apps/details?id=com.fieldkonnect.indicsolar'
+  : 'https://apps.apple.com/us/search?term=FieldKonnect%20IndicSolar';
 
-const ForceUpdateScreen = () => {
+type Props = {storeUrl?: string | null; onRetry?: () => Promise<void>};
+
+const ForceUpdateScreen = ({storeUrl, onRetry}: Props) => {
+  const [checking, setChecking] = useState(false);
 
   const handleUpdate = async () => {
     try {
-      await Linking.openURL(PLAY_STORE_URL);
+      await Linking.openURL(storeUrl || DEFAULT_STORE_URL);
     } catch (error) {
       console.log('Play Store open error:', error);
     }
+  };
+
+  const handleRetry = async () => {
+    if (!onRetry || checking) return;
+    setChecking(true);
+    try { await onRetry(); } finally { setChecking(false); }
   };
 
   return (
@@ -62,7 +71,7 @@ const ForceUpdateScreen = () => {
             size={16}
             lineHeight={27}
           >
-            A new version of Blueneba is now available.
+            A new version of FieldKonnect IndicSolar is now available.
             {'\n\n'}
             Please update the app to continue using the latest features,
             improvements, and security updates.
@@ -89,6 +98,12 @@ const ForceUpdateScreen = () => {
             >
               Update Now
             </AppText>
+          </Pressable>
+
+          <Pressable onPress={handleRetry} disabled={checking} style={{alignSelf: 'center', marginTop: 22, padding: 10}}>
+            {checking
+              ? <ActivityIndicator size="small" color={colors.blue} />
+              : <AppText color={colors.blue} family="InterSemiBold" size={14}>I’ve updated — check again</AppText>}
           </Pressable>
 
         </View>

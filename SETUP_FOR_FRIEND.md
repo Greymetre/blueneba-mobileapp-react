@@ -34,7 +34,7 @@ npm run android
 
 Alternatively, open the `android` directory in Android Studio, sync Gradle, and run the app.
 
-Android application ID: `com.blueneba.app`
+Android application ID: `com.fieldkonnect.indicsolar`
 
 The included debug keystore is only for local debug builds. Production release signing requires the private upload keystore and an `android/keystore.properties` file based on `android/keystore.properties.example`. These private files are intentionally not included.
 

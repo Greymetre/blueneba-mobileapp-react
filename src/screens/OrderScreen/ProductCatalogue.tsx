@@ -132,7 +132,7 @@ const ProductCatalogue = ({ navigation, route }: ProductCatalogueProps) => {
     const fetchSegments = async () => {
         try {
             const res = await fetch(
-                `https://blueneba.fieldkonnect.io/api/getCategoryList`,
+                `https://indicsolar.fieldkonnect.io/api/getCategoryList`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -166,8 +166,8 @@ const ProductCatalogue = ({ navigation, route }: ProductCatalogueProps) => {
         try {
             const res = await fetch(
                 !selectedSegmentId 
-                ? `https://blueneba.fieldkonnect.io/api/getSubCategoryList`
-                : `https://blueneba.fieldkonnect.io/api/getSubCategoryList?category_id=${selectedSegmentId}`,
+                ? `https://indicsolar.fieldkonnect.io/api/getSubCategoryList`
+                : `https://indicsolar.fieldkonnect.io/api/getSubCategoryList?category_id=${selectedSegmentId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -203,8 +203,8 @@ const ProductCatalogue = ({ navigation, route }: ProductCatalogueProps) => {
 
         try {
             const url = subcategoryId
-                ? `https://blueneba.fieldkonnect.io/api/getProductList?subcategory_id=${subcategoryId}`
-                : `https://blueneba.fieldkonnect.io/api/getProductList`;
+                ? `https://indicsolar.fieldkonnect.io/api/getProductList?subcategory_id=${subcategoryId}`
+                : `https://indicsolar.fieldkonnect.io/api/getProductList`;
 
             const res = await fetch(url, {
                 headers: {
@@ -239,7 +239,7 @@ const ProductCatalogue = ({ navigation, route }: ProductCatalogueProps) => {
     const fetchProductDetails = async (productId: number | string) => {
         try {
             const res = await fetch(
-                `https://blueneba.fieldkonnect.io/api/getProductDetails?product_id=${productId}`,
+                `https://indicsolar.fieldkonnect.io/api/getProductDetails?product_id=${productId}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,

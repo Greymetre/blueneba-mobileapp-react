@@ -2,6 +2,7 @@ import {PermissionsAndroid, Platform} from 'react-native';
 import {
   AuthorizationStatus, getAPNSToken, getInitialNotification, getMessaging,
   getToken, onMessage, onNotificationOpenedApp, onTokenRefresh, registerDeviceForRemoteMessages,
+  setBackgroundMessageHandler,
   requestPermission, type FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 import notifee, {AndroidImportance, AndroidStyle, EventType} from '@notifee/react-native';
@@ -55,7 +56,7 @@ export const getFcmToken = async (): Promise<string | null> => {
 };
 
 const displayForegroundNotification = async (message: FirebaseMessagingTypes.RemoteMessage) => {
-  const title = message.notification?.title || String(message.data?.title || 'Blueneba');
+  const title = message.notification?.title || String(message.data?.title || 'FieldKonnect IndicSolar');
   const body = message.notification?.body || String(message.data?.body || 'You have a new notification.');
   // The current backend uses data.image for the notification model (for
   // example "lead" or "task"), not necessarily for a remote image URL.
@@ -78,6 +79,13 @@ const displayForegroundNotification = async (message: FirebaseMessagingTypes.Rem
 
 export const subscribeToForegroundNotifications = () =>
   onMessage(getMessaging(), message => displayForegroundNotification(message).catch(error => console.warn('Unable to display notification:', error)));
+
+export const registerBackgroundNotificationHandler = () =>
+  setBackgroundMessageHandler(getMessaging(), async message => {
+    // Notification payloads are displayed by the OS. Data-only payloads need
+    // an explicit local notification while the app is backgrounded or killed.
+    if (!message.notification) await displayForegroundNotification(message);
+  });
 
 export const subscribeToFcmTokenRefresh = (onRefresh: (token: string) => void) =>
   onTokenRefresh(getMessaging(), onRefresh);

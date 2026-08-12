@@ -569,7 +569,7 @@ const AttendanceScreen: React.FC<{ navigation: any; route: any }> = ({ navigatio
       formData.append('punchout_address', '');
       formData.append('punchout_summary', punchSummary.trim() || 'Day completed');
 
-      const success = await submitAttendance('https://blueneba.fieldkonnect.io/api/userPunchout', formData, 'Punch-out successful!');
+      const success = await submitAttendance('https://indicsolar.fieldkonnect.io/api/userPunchout', formData, 'Punch-out successful!');
       if (success) {
         await stopLiveLocationTracking({ captureFinalLocation: true }).catch(error => {
           console.log('Failed to stop live location after punch-out:', error);
@@ -609,7 +609,7 @@ const AttendanceScreen: React.FC<{ navigation: any; route: any }> = ({ navigatio
           .join(', '),
       );
       console.log(formData, 'formDataformData')
-      const success = await submitAttendance('https://blueneba.fieldkonnect.io/api/userPunchin', formData, 'Punch-in successful!');
+      const success = await submitAttendance('https://indicsolar.fieldkonnect.io/api/userPunchin', formData, 'Punch-in successful!');
       if (success) {
         await startLiveLocationTracking({ showDisclosure: false }).catch(error => {
           console.log('Failed to start live location after punch-in:', error);

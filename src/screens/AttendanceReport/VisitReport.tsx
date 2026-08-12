@@ -161,7 +161,7 @@ const VisitReport: React.FC<VisitReportProps> = ({ navigation, route }) => {
         setVisitTypesLoading(true);
         setVisitTypesError(false);
         const token = store.getState().auth?.token;
-        const response = await axios.get('https://blueneba.fieldkonnect.io/api/getVisitTypes', {
+        const response = await axios.get('https://indicsolar.fieldkonnect.io/api/getVisitTypes', {
           headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',

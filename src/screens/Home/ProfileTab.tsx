@@ -10,7 +10,7 @@ import { useNavigation } from '@react-navigation/native'
 import { logout, setToken, setUser } from '../../components/redux/slice/AuthSlice'
 import { useDispatch } from 'react-redux'
 import { useAppSelector } from '../../components/redux/Store'
-import { BASE_URL, resolveMediaUrl } from '../../api/AxiosClient'
+import { BASE_IMAGE_URL, BASE_URL, resolveMediaUrl } from '../../api/AxiosClient'
 import { colors } from '../../utils/Colors'
 import { BackIcon, UserIcon } from '../../assets/svgs/SvgsFile'
 import axios from 'axios'
@@ -85,7 +85,7 @@ const ProfileTab = ({ handleDrawerClose }: any) => {
               setLoading(true);
 
               await axios.post(
-                `${BASE_URL}api/delete-user`,
+                `${BASE_URL}delete-user`,
                 {
                   user_id: user?.id,
                 },
@@ -166,7 +166,7 @@ const ProfileTab = ({ handleDrawerClose }: any) => {
               {/* <FastImage source={require('../../assets/images/HomeTabs/profile.png')} style={{ height: 101, width: 101, borderRadius: 101, position: 'absolute' }} /> */}
               {/* {
                 user?.profile_image && (
-                  <FastImage source={{ uri: `${IMAGE_BASE_URL}/public/storage/${user?.profile_image}` }} style={{ height: 101, width: 101, borderRadius: 101, position: 'absolute' }} />
+                  <FastImage source={{ uri: `${BASE_IMAGE_URL}${user?.profile_image}` }} style={{ height: 101, width: 101, borderRadius: 101, position: 'absolute' }} />
                 )
               } */}
 

@@ -27,7 +27,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		13B07F961A680F5B00A75B9A /* Blueneba.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Blueneba.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07F961A680F5B00A75B9A /* FieldKonnect IndicSolar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "FieldKonnect IndicSolar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = FieldConnect/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = FieldConnect/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = FieldConnect/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -112,7 +112,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* Blueneba.app */,
+				13B07F961A680F5B00A75B9A /* FieldKonnect IndicSolar.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -164,7 +164,7 @@
 			);
 			name = FieldConnect;
 			productName = FieldConnect;
-			productReference = 13B07F961A680F5B00A75B9A /* Blueneba.app */;
+			productReference = 13B07F961A680F5B00A75B9A /* FieldKonnect IndicSolar.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -346,7 +346,7 @@
 				ENABLE_BITCODE = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = FieldConnect/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Blueneba;
+				INFOPLIST_KEY_CFBundleDisplayName = "FieldKonnect IndicSolar";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -359,8 +359,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.blueneba.app;
-				PRODUCT_NAME = Blueneba;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fieldkonnect.indicsolar;
+				PRODUCT_NAME = "FieldKonnect IndicSolar";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -383,7 +383,7 @@
 				DEVELOPMENT_TEAM = 3AT8Y7HDP2;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = FieldConnect/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Blueneba;
+				INFOPLIST_KEY_CFBundleDisplayName = "FieldKonnect IndicSolar";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -396,8 +396,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.blueneba.app;
-				PRODUCT_NAME = Blueneba;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fieldkonnect.indicsolar;
+				PRODUCT_NAME = "FieldKonnect IndicSolar";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;

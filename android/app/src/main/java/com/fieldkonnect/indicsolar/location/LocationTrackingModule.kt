@@ -1,4 +1,4 @@
-package com.blueneba.app.location
+package com.fieldkonnect.indicsolar.location
 
 import android.content.Intent
 import com.facebook.react.bridge.Arguments

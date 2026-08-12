@@ -33,7 +33,7 @@ import FastImage from 'react-native-fast-image';
 import { Asset, ImagePickerResponse, launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
 import store from '../../components/redux/Store';
-import { BASE_URL, IMAGE_BASE_URL } from '../../api/AxiosClient';
+import { BASE_IMAGE_URL, BASE_URL } from '../../api/AxiosClient';
 import { API_ENDPOINT } from '../../api/ApiUrls';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import Geolocation from '@react-native-community/geolocation';
@@ -393,23 +393,23 @@ const AddCustomer = ({ navigation, route }: any) => {
       // Show existing image from server
       switch (fieldName) {
         case 'shopImage':
-          displayImage = data?.shop_image ? `${IMAGE_BASE_URL}public/storage/${data.shop_image}` : null;
+          displayImage = data?.shop_image ? `${BASE_IMAGE_URL}${data.shop_image}` : null;
           console.log(displayImage, 'data?.shop_imagedata?.shop_image')
           break;
         case 'profileImage':
-          displayImage = data?.profile_image ? `${IMAGE_BASE_URL}public/storage/${data.profile_image}` : null;
+          displayImage = data?.profile_image ? `${BASE_IMAGE_URL}${data.profile_image}` : null;
           break;
         case 'cancelledCheque':
-          displayImage = data?.cancelled_cheque ? `${IMAGE_BASE_URL}public/storage/${data.cancelled_cheque}` : null;
+          displayImage = data?.cancelled_cheque ? `${BASE_IMAGE_URL}${data.cancelled_cheque}` : null;
           break;
         case 'mouDocument':
-          displayImage = data?.mou_file ? `${IMAGE_BASE_URL}public/storage/${data.mou_file}` : null;
+          displayImage = data?.mou_file ? `${BASE_IMAGE_URL}${data.mou_file}` : null;
           break;
         case 'additionalDocument':
           const parsed = JSON.parse(data?.documents);
           if (Array.isArray(parsed)) {
             if (parsed.length > 0) {
-              displayImage = `${IMAGE_BASE_URL}public/storage/${parsed[0]}`;
+              displayImage = `${BASE_IMAGE_URL}${parsed[0]}`;
             } else {
               displayImage = null
             }
@@ -1174,7 +1174,7 @@ console.log(billingPincode,'sksk');
     setSubmitLoading(true);
     const token = store.getState().auth?.token;
     const url = isEditMode
-      ? `${BASE_URL}api/master-distributors/${distributorId}`
+      ? `${BASE_URL}master-distributors/${distributorId}`
       : `${BASE_URL}${API_ENDPOINT.STORE_CUSTOMER}`;
     try {
       const formPayload = prepareApiPayload();

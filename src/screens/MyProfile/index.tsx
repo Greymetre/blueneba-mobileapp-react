@@ -159,7 +159,7 @@ const MyProfile = () => {
         PermissionsAndroid.PERMISSIONS.CAMERA,
         {
           title: 'Camera permission',
-          message: 'Blueneba needs camera access to take your profile photo.',
+          message: 'FieldKonnect IndicSolar needs camera access to take your profile photo.',
           buttonPositive: 'Allow',
           buttonNegative: 'Cancel',
         },

@@ -1,13 +1,14 @@
 import axios from "axios";
 import store from "../components/redux/Store";
 import { attachAxiosLogging } from "./ApiLogger";
-export const BASE_URL = "https://blueneba.fieldkonnect.io/";
+export const BASE_URL = "https://indicsolar.fieldkonnect.io/api/";
 // export const BASE_URL = 'http://192.168.1.4:8000/';
 
 const axiosClientForm = axios.create({ baseURL: BASE_URL });
 attachAxiosLogging(axiosClientForm, "axiosForm");
 
 axiosClientForm.interceptors.request.use(async (config) => {
+  config.url = config.url?.replace(/^\/?api\//, '');
   const token = store.getState().auth?.token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

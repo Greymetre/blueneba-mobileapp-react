@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import ActionSheet, { ActionSheetRef } from 'react-native-actions-sheet';
 import { Dropdown } from 'react-native-element-dropdown';
 import { useFocusEffect } from '@react-navigation/native';
@@ -37,6 +37,10 @@ const TaskList = ({ route }: any) => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [tasks, setTasks] = useState<any[]>([]);
   const [summaryTasks, setSummaryTasks] = useState<any[]>([]);
+  const [serverCounts, setServerCounts] = useState<any>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [changingTaskId, setChangingTaskId] = useState<any>(null);
@@ -53,6 +57,7 @@ const TaskList = ({ route }: any) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [rangeType, setRangeType] = useState('custom');
   const sheetRef = useRef<ActionSheetRef>(null);
+  const loadingMoreRef = useRef(false);
 
   useEffect(() => {
     setTab(requestedTab);
@@ -61,30 +66,52 @@ const TaskList = ({ route }: any) => {
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350); return () => clearTimeout(timer); }, [search]);
   useEffect(() => { getLeadTaskDropdownsApi().then(response => setUsers(response?.data?.data?.users || [])).catch(() => setUsers([])); }, []);
 
-  const loadTasks = useCallback(async () => {
+  const loadTasks = useCallback(async (requestedPage = 1, append = false) => {
+    if (append && loadingMoreRef.current) return;
     try {
-      setLoading(true);
-      const params: any = { pageSize: 100 };
+      if (append) { loadingMoreRef.current = true; setLoadingMore(true); } else setLoading(true);
+      const params: any = { pageSize: 50, page: requestedPage };
       if (debouncedSearch) params.search = debouncedSearch;
       if (selectedUser) params.user_id = selectedUser;
       if (startDate && endDate) { params.start_date = formatDate(startDate); params.end_date = formatDate(endDate); }
       const taskApi = tab === 'lead' ? getLeadTasksApi : getOtherTasksApi;
       const listParams = selectedStatus ? { ...params, status_id: selectedStatus } : params;
-      const [response, summaryResponse] = selectedStatus
-        ? await Promise.all([taskApi(listParams), taskApi(params)])
-        : [await taskApi(params), null];
-      setTasks((response?.data?.data || []).map((item: any) => normalizeTask(item, tab)));
-      setSummaryTasks(((summaryResponse || response)?.data?.data || []).map((item: any) => normalizeTask(item, tab)));
+      const countParams = { ...params, page: 1, pageSize: 5000 };
+      const response = await taskApi(listParams);
+      const nextTasks = (response?.data?.data || []).map((item: any) => normalizeTask(item, tab));
+      setTasks(current => append ? [...current, ...nextTasks.filter((item: any) => !current.some(existing => existing.id === item.id))] : nextTasks);
+      const pagination = response?.data?.pagination;
+      setPage(requestedPage);
+      setHasMore(Boolean(pagination?.has_more ?? (nextTasks.length === 50)));
+      if (!append) setLoading(false);
+      if (requestedPage === 1) {
+        if (response?.data?.counts) {
+          setSummaryTasks([]);
+          setServerCounts(response.data.counts);
+        } else {
+          // Compatibility fallback until the updated counts API is deployed.
+          setSummaryTasks(nextTasks);
+          setServerCounts(null);
+          try {
+            const countResponse = await taskApi(countParams);
+            const countTasks = (countResponse?.data?.data || []).map((item: any) => normalizeTask(item, tab));
+            setSummaryTasks(countTasks);
+            setServerCounts(countResponse?.data?.counts || null);
+          } catch (countError: any) {
+            console.log('Task count fallback error:', countError?.response || countError);
+          }
+        }
+      }
     } catch (error: any) {
       console.log('Task listing error:', error?.response || error);
-      setTasks([]);
-      setSummaryTasks([]);
-    } finally { setLoading(false); }
+      if (!append) { setTasks([]); setSummaryTasks([]); setServerCounts(null); }
+    } finally { setLoading(false); setLoadingMore(false); loadingMoreRef.current = false; }
   }, [debouncedSearch, endDate, selectedStatus, selectedUser, startDate, tab]);
-  useFocusEffect(useCallback(() => { loadTasks(); }, [loadTasks]));
+  useFocusEffect(useCallback(() => { loadTasks(1, false); }, [loadTasks]));
 
   const userOptions = useMemo(() => [{ label: 'All Users', value: '' }, ...users.map(item => ({ label: item.name, value: item.id }))], [users]);
-  const counts = useMemo(() => ({ total: summaryTasks.length, pending: summaryTasks.filter(item => item.status.toLowerCase() === 'pending').length, open: summaryTasks.filter(item => item.status.toLowerCase() === 'open').length, progress: summaryTasks.filter(item => item.status.toLowerCase() === 'in progress').length, completed: summaryTasks.filter(item => item.status.toLowerCase() === 'completed').length }), [summaryTasks]);
+  const counts = useMemo(() => serverCounts || ({ total: summaryTasks.length, pending: summaryTasks.filter(item => item.status.toLowerCase() === 'pending').length, open: summaryTasks.filter(item => item.status.toLowerCase() === 'open').length, in_progress: summaryTasks.filter(item => item.status.toLowerCase() === 'in progress').length, completed: summaryTasks.filter(item => item.status.toLowerCase() === 'completed').length }), [serverCounts, summaryTasks]);
+  const loadMore = () => { if (!loading && !loadingMoreRef.current && hasMore) loadTasks(page + 1, true); };
   const activeFilters = Number(Boolean(selectedUser)) + Number(Boolean(selectedStatus)) + Number(Boolean(startDate && endDate));
   const openFilters = () => { setDraftUser(selectedUser); setDraftStatus(selectedStatus); setDraftStart(startDate); setDraftEnd(endDate); sheetRef.current?.show(); };
   const clearFilters = () => { setDraftUser(''); setDraftStatus(''); setDraftStart(null); setDraftEnd(null); setSelectedUser(''); setSelectedStatus(''); setStartDate(null); setEndDate(null); sheetRef.current?.hide(); };
@@ -140,13 +167,13 @@ const TaskList = ({ route }: any) => {
   };
 
   return <View style={styles.container}>
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <View style={[styles.content, { paddingBottom: 0 }]}>
       <View style={styles.searchRow}><View style={styles.searchBox}><TaskIcon type="search" /><TextInput value={search} onChangeText={setSearch} placeholder="Search tasks" placeholderTextColor="#8A92A4" style={styles.searchInput} /></View><Pressable style={styles.filterButton} onPress={openFilters}><TaskIcon type="filter" color="white" />{activeFilters > 0 && <View style={styles.filterCount}><AppText size={10} color={colors.blue} family="InterBold">{activeFilters}</AppText></View>}</Pressable></View>
       <View style={styles.tabs}><TaskTab active={tab === 'lead'} icon="lead" label="Lead Tasks" onPress={() => setTab('lead')} /><TaskTab active={tab === 'management'} icon="task" label="Task Management" onPress={() => setTab('management')} /></View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.summaryRow}><Summary count={counts.total} label="Total" active={selectedStatus === ''} onPress={() => setSelectedStatus('')} /><Summary count={counts.pending} label="Pending" active={selectedStatus === 'pending'} onPress={() => setSelectedStatus('pending')} /><Summary count={counts.open} label="Open" active={selectedStatus === 'open'} onPress={() => setSelectedStatus('open')} /><Summary count={counts.progress} label="In Progress" active={selectedStatus === 'in_progress'} onPress={() => setSelectedStatus('in_progress')} /><Summary count={counts.completed} label="Completed" active={selectedStatus === 'completed'} onPress={() => setSelectedStatus('completed')} /></ScrollView>
-      <View style={styles.listHeader}><AppText size={17} color="#202432" family="InterBold">{tab === 'lead' ? 'Lead Tasks' : 'Management Tasks'}</AppText><View style={styles.countBadge}><AppText size={12} color={colors.blue} family="InterBold">{tasks.length} tasks</AppText></View></View>
-      {loading ? <View style={styles.loading}><ActivityIndicator size="large" color={colors.blue} /></View> : tasks.length ? tasks.map(item => <TaskCard key={item.id} item={item} changing={changingTaskId === item.id} onStatusPress={() => confirmTaskStatusChange(item)} />) : <View style={styles.empty}><View style={styles.emptyIcon}><TaskIcon type="task" size={28} /></View><AppText size={15} color="#30384A" family="InterBold">No tasks found</AppText><AppText size={13} color="#8A92A4" family="InterRegular">Try changing your search or filters.</AppText></View>}
-    </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.summaryRow}><Summary count={counts.total} label="Total" active={selectedStatus === ''} onPress={() => setSelectedStatus('')} /><Summary count={counts.pending} label="Pending" active={selectedStatus === 'pending'} onPress={() => setSelectedStatus('pending')} /><Summary count={counts.open} label="Open" active={selectedStatus === 'open'} onPress={() => setSelectedStatus('open')} /><Summary count={counts.in_progress} label="In Progress" active={selectedStatus === 'in_progress'} onPress={() => setSelectedStatus('in_progress')} /><Summary count={counts.completed} label="Completed" active={selectedStatus === 'completed'} onPress={() => setSelectedStatus('completed')} /></ScrollView>
+      <View style={styles.listHeader}><AppText size={17} color="#202432" family="InterBold">{tab === 'lead' ? 'Lead Tasks' : 'Management Tasks'}</AppText><View style={styles.countBadge}><AppText size={12} color={colors.blue} family="InterBold">{selectedStatus ? (counts[selectedStatus] || 0) : counts.total} tasks</AppText></View></View>
+    </View>
+    {loading ? <View style={styles.loading}><ActivityIndicator size="large" color={colors.blue} /></View> : <FlatList data={tasks} keyExtractor={item => String(item.id)} renderItem={({ item }) => <TaskCard item={item} changing={changingTaskId === item.id} onStatusPress={() => confirmTaskStatusChange(item)} />} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onEndReached={loadMore} onEndReachedThreshold={0.35} ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 18 }} color={colors.blue} /> : null} ListEmptyComponent={<View style={styles.empty}><View style={styles.emptyIcon}><TaskIcon type="task" size={28} /></View><AppText size={15} color="#30384A" family="InterBold">No tasks found</AppText><AppText size={13} color="#8A92A4" family="InterRegular">Try changing your search or filters.</AppText></View>} />}
     <ActionSheet ref={sheetRef} gestureEnabled containerStyle={styles.sheet}><View style={styles.sheetBody}><View style={styles.sheetHeader}><View><AppText size={19} color="#202432" family="InterBold">Filter Tasks</AppText><AppText size={12} color="#858DA0" family="InterRegular">Narrow tasks by user, status and date</AppText></View><Pressable style={styles.close} onPress={() => sheetRef.current?.hide()}><AppText size={24} color="#667086">×</AppText></Pressable></View><FilterLabel text="User" /><Dropdown style={styles.dropdown} data={userOptions} labelField="label" valueField="value" value={draftUser} onChange={item => setDraftUser(item.value)} placeholder="Select user" placeholderStyle={styles.placeholder} selectedTextStyle={styles.selectedText} /><FilterLabel text="Status" /><Dropdown style={styles.dropdown} data={STATUS_OPTIONS} labelField="label" valueField="value" value={draftStatus} onChange={item => setDraftStatus(item.value)} placeholder="Select status" placeholderStyle={styles.placeholder} selectedTextStyle={styles.selectedText} /><FilterLabel text="Date Range" /><Pressable style={styles.dateField} onPress={openDatePicker}><TaskIcon type="calendar" /><AppText size={14} color={draftStart && draftEnd ? '#202432' : '#8A92A4'} family="InterMedium">{draftStart && draftEnd ? `${displayDate(draftStart)} - ${displayDate(draftEnd)}` : 'Select date range'}</AppText></Pressable><View style={styles.sheetActions}><Pressable style={styles.clearButton} onPress={clearFilters}><AppText size={15} color={colors.blue} family="InterBold">Clear</AppText></Pressable><Pressable style={styles.applyButton} onPress={applyFilters}><AppText size={15} color="white" family="InterBold">Apply Filters</AppText></Pressable></View></View></ActionSheet>
     <CustomerCalendar showCal={showCalendar} setShowCal={setCalendarVisible} range={rangeType} minimumDate={null} initialStartDate={draftStart} initialEndDate={draftEnd} setRange={setRangeType} onApplyClick={(start, end, type) => { setDraftStart(start); setDraftEnd(end); setRangeType(type || 'custom'); }} />
     <Modal visible={Boolean(completionTask)} transparent animationType="fade" onRequestClose={() => !changingTaskId && setCompletionTask(null)}>

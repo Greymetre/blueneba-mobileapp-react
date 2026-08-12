@@ -32,7 +32,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { startLiveLocationTracking, stopLiveLocationTracking } from '../../services/liveLocationService'
 import NotificationBell from '../../components/NotificationBell'
 import PrimaryShineChip from '../../components/atoms/PrimaryShineChip'
-import { getLeadsApi, getLeadTasksApi, getOtherTasksApi } from '../../api/query/LeadApi'
+import { getLeadsApi, getLeadTasksApi } from '../../api/query/LeadApi'
 import { TaskIcon as TaskDashboardIcon } from '../../assets/svgs/BottomTabSvgs'
 
 interface DropdownItem {
@@ -186,7 +186,7 @@ const Home = () => {
       setLoadingPunchStatus(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getPunchin', {
+      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getPunchin', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -264,7 +264,7 @@ const Home = () => {
     try {
       setHomeLoading(true);
       const token = store.getState()?.auth?.token;
-      const response = await axios.get('https://blueneba.fieldkonnect.io/api/dashboard_summary', {
+      const response = await axios.get('https://indicsolar.fieldkonnect.io/api/dashboard_summary', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -300,24 +300,26 @@ const Home = () => {
   const fetchTaskCounts = async () => {
     try {
       setTaskCountsLoading(true);
-      const [leadTaskResponse, managementTaskResponse] = await Promise.all([
-        getLeadTasksApi({ pageSize: 1000 }),
-        getOtherTasksApi({ pageSize: 1000 }),
-      ]);
-      const extractTasks = (response: any) => {
-        const payload = response?.data?.data;
-        return Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
+      // The production API may not have the counts payload until the backend
+      // update is deployed, so request the full lead-task set as a fallback.
+      const response = await getLeadTasksApi({ pageSize: 5000 });
+      const apiCounts = response?.data?.counts;
+      const leadTasks = Array.isArray(response?.data?.data) ? response.data.data : [];
+      const normalizeStatus = (value: any) => String(value || '').toLowerCase().replace(/[-\s]+/g, '_').trim();
+      const statuses = leadTasks.map((item: any) => normalizeStatus(item?.status));
+      const counts = apiCounts || {
+        total: leadTasks.length,
+        pending: statuses.filter((status: string) => status === 'pending').length,
+        open: statuses.filter((status: string) => status === 'open').length,
+        in_progress: statuses.filter((status: string) => status === 'in_progress').length,
+        completed: statuses.filter((status: string) => status === 'completed').length,
       };
-      const normalizeStatus = (value: any) => String(value || '').toLowerCase().replace(/[-_]/g, ' ').trim();
-      const leadTasks = extractTasks(leadTaskResponse).map((item: any) => normalizeStatus(item?.status));
-      const managementTasks = extractTasks(managementTaskResponse).map((item: any) => normalizeStatus(item?.task_status));
-      const statuses = [...leadTasks, ...managementTasks];
       setTaskCounts([
-        { id: 'total', display_name: 'Total', count: statuses.length },
-        { id: 'pending', display_name: 'Pending', count: statuses.filter(status => status === 'pending').length },
-        { id: 'open', display_name: 'Open', count: statuses.filter(status => status === 'open').length },
-        { id: 'in_progress', display_name: 'In Progress', count: statuses.filter(status => status === 'in progress').length },
-        { id: 'completed', display_name: 'Completed', count: statuses.filter(status => status === 'completed').length },
+        { id: 'total', display_name: 'Total', count: counts.total || 0 },
+        { id: 'pending', display_name: 'Pending', count: counts.pending || 0 },
+        { id: 'open', display_name: 'Open', count: counts.open || 0 },
+        { id: 'in_progress', display_name: 'In Progress', count: counts.in_progress || 0 },
+        { id: 'completed', display_name: 'Completed', count: counts.completed || 0 },
       ]);
     } catch (error: any) {
       console.log('Failed to fetch task dashboard:', error?.response || error);
@@ -331,7 +333,7 @@ const Home = () => {
       setLoadingBalances(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getLeaveBalance', {
+      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getLeaveBalance', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -403,7 +405,7 @@ const Home = () => {
         reason: reason.trim(),
       };
 
-      const res = await axios.post('https://blueneba.fieldkonnect.io/api/addLeaves', null, {
+      const res = await axios.post('https://indicsolar.fieldkonnect.io/api/addLeaves', null, {
         params: payload,
         headers: {
           Authorization: `Bearer ${token}`,
@@ -630,7 +632,7 @@ const Home = () => {
       setCustomerTypesLoading(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getCustomerTypeList', {
+      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getCustomerTypeList', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -677,7 +679,7 @@ const Home = () => {
 
     try {
       const response = await fetch(
-        `https://blueneba.fieldkonnect.io/api/getMyHierarchyUsers?type=RETAILER`,
+        `https://indicsolar.fieldkonnect.io/api/getMyHierarchyUsers?type=RETAILER`,
         {
           method: 'GET',
           headers: {

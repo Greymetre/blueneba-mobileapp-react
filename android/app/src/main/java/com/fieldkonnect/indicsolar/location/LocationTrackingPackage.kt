@@ -1,4 +1,4 @@
-package com.blueneba.app.location
+package com.fieldkonnect.indicsolar.location
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule

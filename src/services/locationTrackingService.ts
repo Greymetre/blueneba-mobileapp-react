@@ -67,7 +67,7 @@ const showTrackingDisclosure = () =>
   new Promise<boolean>(resolve => {
     Alert.alert(
       'Background location tracking',
-      'Blueneba collects location data to enable attendance and field activity tracking even when the app is closed or not in use. Tracking starts after punch-in, is sent securely to your organization, and stops after punch-out.',
+      'FieldKonnect IndicSolar collects location data to enable attendance and field activity tracking even when the app is closed or not in use. Tracking starts after punch-in, is sent securely to your organization, and stops after punch-out.',
       [
         { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
         { text: 'Continue', onPress: () => resolve(true) },

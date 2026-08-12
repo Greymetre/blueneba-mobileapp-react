@@ -50,7 +50,7 @@ type SalesSection = {
   data: SalesRow[];
 };
 
-const API_BASE = 'https://blueneba.fieldkonnect.io/api';
+const API_BASE = 'https://indicsolar.fieldkonnect.io/api';
 const COLUMN_WIDTHS = [220, 180, 180, 120, 130, 170, 160, 90, 160, 110, 140];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const now = new Date();

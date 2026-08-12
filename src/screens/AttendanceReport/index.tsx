@@ -154,7 +154,7 @@ const AttendanceReport = ({ navigation, route }: any) => {
 
     try {
       const response = await fetch(
-        'https://blueneba.fieldkonnect.io/api/designations',
+        'https://indicsolar.fieldkonnect.io/api/designations',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -199,7 +199,7 @@ const AttendanceReport = ({ navigation, route }: any) => {
 
     try {
       const response = await fetch(
-        'https://blueneba.fieldkonnect.io/api/user-attendance-zone-branch',
+        'https://indicsolar.fieldkonnect.io/api/user-attendance-zone-branch',
         {
           headers: {
             Authorization: `Bearer ${token}`,

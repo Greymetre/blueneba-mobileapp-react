@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "1017966074887",
-    "project_id": "blueneba-c1ea9",
-    "storage_bucket": "blueneba-c1ea9.firebasestorage.app"
+    "project_number": "589011479062",
+    "project_id": "fieldkonnect-indicsolar",
+    "storage_bucket": "fieldkonnect-indicsolar.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1017966074887:android:e31889efe0b97e521b5ea2",
+        "mobilesdk_app_id": "1:589011479062:android:c9e5412b5d19a6e1e36337",
         "android_client_info": {
-          "package_name": "com.blueneba.app"
+          "package_name": "com.fieldkonnect.indicsolar"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA4m4CgcWdmuvafZBD2P-GN5emwzEGnZCM"
+          "current_key": "AIzaSyDngcPNs7bSnoK666w_eQHUkSUxiZfwdzE"
         }
       ],
       "services": {

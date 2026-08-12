@@ -1,4 +1,4 @@
-This is the Blueneba React Native mobile application. See `BLUENEBA_RELEASE_SETUP.md` for Android and iOS release configuration.
+This is the FieldKonnect IndicSolar React Native mobile application. See `INDICSOLAR_RELEASE_SETUP.md` for Android and iOS release configuration.
 
 # Getting Started
 

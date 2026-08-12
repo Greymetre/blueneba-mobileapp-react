@@ -38,7 +38,7 @@ import {
   subscribeToNotificationPresses,
 } from './src/utils/firebaseMessaging';
 import {subscribeToMobileSessionSync, syncMobileSession} from './src/services/mobileSessionSync';
-import {isForceUpdateRequired} from './src/services/forceUpdateService';
+import {getForceUpdateInfo} from './src/services/forceUpdateService';
 import ForceUpdateScreen from './src/screens/Login/ForceUpdateScreen';
 
 
@@ -47,6 +47,7 @@ const queryClient = new QueryClient();
 const App = () => {
   const [loading, setLoading] = useState(true);
   const [forceUpdateRequired, setForceUpdateRequired] = useState(false);
+  const [forceUpdateStoreUrl, setForceUpdateStoreUrl] = useState<string | null>(null);
   const loadingRef = React.useRef(true);
   const forceUpdateRequiredRef = React.useRef(false);
   const pendingNotificationNavigationRef = React.useRef(false);
@@ -55,9 +56,10 @@ const App = () => {
 
   const checkForForceUpdate = useCallback(async () => {
     try {
-      const updateRequired = await isForceUpdateRequired();
-      forceUpdateRequiredRef.current = updateRequired;
-      setForceUpdateRequired(updateRequired);
+      const update = await getForceUpdateInfo();
+      forceUpdateRequiredRef.current = update.required;
+      setForceUpdateStoreUrl(update.storeUrl);
+      setForceUpdateRequired(update.required);
     } catch (error) {
       console.warn('Unable to check required app version:', error);
     }
@@ -175,7 +177,7 @@ const App = () => {
                     {loading
                       ? <SplashScreen />
                       : forceUpdateRequired
-                        ? <ForceUpdateScreen />
+                        ? <ForceUpdateScreen storeUrl={forceUpdateStoreUrl} onRetry={checkForForceUpdate} />
                         : <Routes />}
                   </NavigationContainer>
 

@@ -11,8 +11,8 @@ export const styles = StyleSheet.create({
     },
     logoView:{
         height: SCREEN_HEIGHT * 0.38,
-        paddingTop: 54,
-        paddingBottom: 30,
+        paddingTop: 50,
+        paddingBottom: 2,
     },
     subContainer:{
         flex: 1,
@@ -22,15 +22,13 @@ export const styles = StyleSheet.create({
         paddingTop: 46
     },
     logo:{
-        height: 58,
-        width: "78%",
+        height: 54,
+        width: "72%",
     },
-    bluenebaLogo:{
-        height: 78,
-        width: "55%",
-        marginTop: 20,
-        borderRadius: 14,
-        overflow: "hidden",
+    indicSolarLogo:{
+        height: 70,
+        width: "52%",
+        marginTop: 25,
     },
     dukeLogo:{
         width: 80,
