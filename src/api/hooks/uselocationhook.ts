@@ -5,8 +5,8 @@ import {
   Alert,
   Linking,
   Platform,
-  PermissionsAndroid,
 } from "react-native";
+import { requestForegroundLocationPermission } from "../../services/locationTrackingService";
 
 interface Coords {
   latitude: number;
@@ -34,18 +34,7 @@ const useLocationHook = () => {
     if (Platform.OS !== "android") return true;
 
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        return true;
-      }
-
-      // Also try coarse if fine is denied (better than nothing)
-      const coarse = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-      );
-      return coarse === PermissionsAndroid.RESULTS.GRANTED;
+      return await requestForegroundLocationPermission();
     } catch (err) {
       console.warn("Permission error:", err);
       return false;

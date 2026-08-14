@@ -1,6 +1,7 @@
 export {
   getTrackingStatus,
   initializeLiveLocationTracking,
+  requestForegroundLocationPermission,
   removeLiveLocationListeners,
   runAndroidFirstTimeLiveLocationSetup,
   startLiveLocationTracking,

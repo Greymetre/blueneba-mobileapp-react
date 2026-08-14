@@ -30,6 +30,7 @@ let iosWatchId: number | null = null;
 let netInfoUnsubscribe: NetInfoSubscription | null = null;
 let appStateSubscription: { remove: () => void } | null = null;
 let backgroundPermissionAlertShown = false;
+let locationPermissionRequest: Promise<boolean> | null = null;
 
 type GeoPosition = {
   coords: {
@@ -67,14 +68,53 @@ const showTrackingDisclosure = () =>
   new Promise<boolean>(resolve => {
     Alert.alert(
       'Background location tracking',
-      'FieldKonnect IndicSolar collects location data to enable attendance and field activity tracking even when the app is closed or not in use. Tracking starts after punch-in, is sent securely to your organization, and stops after punch-out.',
+      'FieldKonnect IndicSolar collects and transmits your location to your organization to enable attendance, field activity tracking, nearby order discovery, and customer GPS coordinate autofill. For attendance and field activity tracking, location is collected even when the app is closed or not in use. Background tracking starts after you punch in and stops after you punch out.',
       [
-        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Continue', onPress: () => resolve(true) },
+        { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Agree', onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     );
   });
+
+const hasAndroidForegroundLocation = async () => {
+  const [fine, coarse] = await Promise.all([
+    PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION),
+    PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION),
+  ]);
+  return fine || coarse;
+};
+
+const requestAndroidForegroundAfterDisclosure = async () => {
+  const foreground = await PermissionsAndroid.requestMultiple([
+    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+  ]);
+  return (
+    foreground[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
+      PermissionsAndroid.RESULTS.GRANTED ||
+    foreground[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
+      PermissionsAndroid.RESULTS.GRANTED
+  );
+};
+
+export const requestForegroundLocationPermission = async () => {
+  if (Platform.OS !== 'android') return true;
+  if (await hasAndroidForegroundLocation()) return true;
+  if (locationPermissionRequest) return locationPermissionRequest;
+
+  locationPermissionRequest = (async () => {
+    const acceptedDisclosure = await showTrackingDisclosure();
+    if (!acceptedDisclosure) return false;
+    return requestAndroidForegroundAfterDisclosure();
+  })();
+
+  try {
+    return await locationPermissionRequest;
+  } finally {
+    locationPermissionRequest = null;
+  }
+};
 
 const requestAndroidPermission = async () => {
   const alreadyHasBackgroundLocation =
@@ -88,17 +128,8 @@ const requestAndroidPermission = async () => {
     if (!acceptedDisclosure) return false;
   }
 
-  const foreground = await PermissionsAndroid.requestMultiple([
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-  ]);
-  const hasFine =
-    foreground[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
-    PermissionsAndroid.RESULTS.GRANTED;
-  const hasCoarse =
-    foreground[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION] ===
-    PermissionsAndroid.RESULTS.GRANTED;
-  const hasForegroundLocation = hasFine || hasCoarse;
+  const hasForegroundLocation = (await hasAndroidForegroundLocation()) ||
+    (await requestAndroidForegroundAfterDisclosure());
 
   if (androidApiLevel() >= 29 && hasForegroundLocation) {
     const hasBackground = await PermissionsAndroid.check(

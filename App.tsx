@@ -30,7 +30,6 @@ import Routes from './src/navigations/Routes';
 import { navigationRef } from './src/services/NavigationService';
 import {
   initializeLiveLocationTracking,
-  runAndroidFirstTimeLiveLocationSetup,
 } from './src/services/liveLocationService';
 import {
   subscribeToForegroundNotifications,
@@ -119,7 +118,6 @@ const App = () => {
   }, [forceUpdateRequired, loading]);
 
   const initializeAfterRehydrate = () => {
-    void runAndroidFirstTimeLiveLocationSetup();
     void initializeLiveLocationTracking();
     syncMobileSession(true);
   };
