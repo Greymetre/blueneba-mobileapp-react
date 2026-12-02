@@ -38,6 +38,17 @@ target 'FieldConnect' do
       # :ccache_enabled => true
     )
 
+    # Newer Xcode rejects deployment targets below 15.0. Many pods (and their
+    # privacy/resource bundle targets) still declare 8.0–12.x, so raise them.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_configuration|
+        current = build_configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || Gem::Version.new(current) < Gem::Version.new('15.1')
+          build_configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+
     installer.pods_project.targets.each do |target|
       next unless target.name == 'fmt'
 
