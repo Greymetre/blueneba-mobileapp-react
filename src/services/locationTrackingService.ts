@@ -68,7 +68,7 @@ const showTrackingDisclosure = () =>
   new Promise<boolean>(resolve => {
     Alert.alert(
       'Background location tracking',
-      'FieldKonnect IndicSolar collects and transmits your location to your organization to enable attendance, field activity tracking, nearby order discovery, and customer GPS coordinate autofill. For attendance and field activity tracking, location is collected even when the app is closed or not in use. Background tracking starts after you punch in and stops after you punch out.',
+      'Blueneba collects and transmits your location to your organization to enable attendance, field activity tracking, nearby order discovery, and customer GPS coordinate autofill. For attendance and field activity tracking, location is collected even when the app is closed or not in use. Background tracking starts after you punch in and stops after you punch out.',
       [
         { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
         { text: 'Agree', onPress: () => resolve(true) },

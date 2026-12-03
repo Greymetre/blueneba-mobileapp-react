@@ -102,7 +102,7 @@ const AddTourPlan = ({ navigation }) => {
       if (!token) return;
 
       try {
-        const res = await fetch('https://indicsolar.fieldkonnect.io/api/tour/userlist', {
+        const res = await fetch('https://blueneba.fieldkonnect.io/api/tour/userlist', {
           method: 'GET',
           headers: {
             Accept: 'application/json',

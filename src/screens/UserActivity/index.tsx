@@ -185,7 +185,7 @@ const UserActivityScreen = ({ navigation, route }: any) => {
       if (!token) return;
 
       const response = await axios.get(
-        'https://indicsolar.fieldkonnect.io/api/designations',
+        'https://blueneba.fieldkonnect.io/api/designations',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -229,7 +229,7 @@ const UserActivityScreen = ({ navigation, route }: any) => {
       if (!token) return;
 
       const response = await fetch(
-        'https://indicsolar.fieldkonnect.io/api/user-attendance-zone-branch',
+        'https://blueneba.fieldkonnect.io/api/user-attendance-zone-branch',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -266,7 +266,7 @@ const UserActivityScreen = ({ navigation, route }: any) => {
         end_date: formatYYYYMMDD(endDate)
       }, 'sadjfhaksjhdfkja', page)
       const response = await axios.get(
-        'https://indicsolar.fieldkonnect.io/api/reporting/users',
+        'https://blueneba.fieldkonnect.io/api/reporting/users',
         {
           headers: {
             Authorization: `Bearer ${token}`,

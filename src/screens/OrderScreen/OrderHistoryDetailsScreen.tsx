@@ -123,7 +123,7 @@ const OrderHistoryDetailsScreen = () => {
 
         try {
             const response = await fetch(
-                `https://indicsolar.fieldkonnect.io/api/getOrderDetails?order_id=${orderId}`,
+                `https://blueneba.fieldkonnect.io/api/getOrderDetails?order_id=${orderId}`,
                 {
                     method: 'GET',
                     headers: {

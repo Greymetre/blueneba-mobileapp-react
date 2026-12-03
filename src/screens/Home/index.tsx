@@ -186,7 +186,7 @@ const Home = () => {
       setLoadingPunchStatus(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getPunchin', {
+      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getPunchin', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -264,7 +264,7 @@ const Home = () => {
     try {
       setHomeLoading(true);
       const token = store.getState()?.auth?.token;
-      const response = await axios.get('https://indicsolar.fieldkonnect.io/api/dashboard_summary', {
+      const response = await axios.get('https://blueneba.fieldkonnect.io/api/dashboard_summary', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -333,7 +333,7 @@ const Home = () => {
       setLoadingBalances(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getLeaveBalance', {
+      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getLeaveBalance', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -405,7 +405,7 @@ const Home = () => {
         reason: reason.trim(),
       };
 
-      const res = await axios.post('https://indicsolar.fieldkonnect.io/api/addLeaves', null, {
+      const res = await axios.post('https://blueneba.fieldkonnect.io/api/addLeaves', null, {
         params: payload,
         headers: {
           Authorization: `Bearer ${token}`,
@@ -632,7 +632,7 @@ const Home = () => {
       setCustomerTypesLoading(true);
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getCustomerTypeList', {
+      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getCustomerTypeList', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -679,7 +679,7 @@ const Home = () => {
 
     try {
       const response = await fetch(
-        `https://indicsolar.fieldkonnect.io/api/getMyHierarchyUsers?type=RETAILER`,
+        `https://blueneba.fieldkonnect.io/api/getMyHierarchyUsers?type=RETAILER`,
         {
           method: 'GET',
           headers: {

@@ -56,7 +56,7 @@ export const getFcmToken = async (): Promise<string | null> => {
 };
 
 const displayForegroundNotification = async (message: FirebaseMessagingTypes.RemoteMessage) => {
-  const title = message.notification?.title || String(message.data?.title || 'FieldKonnect IndicSolar');
+  const title = message.notification?.title || String(message.data?.title || 'Blueneba');
   const body = message.notification?.body || String(message.data?.body || 'You have a new notification.');
   // The current backend uses data.image for the notification model (for
   // example "lead" or "task"), not necessarily for a remote image URL.

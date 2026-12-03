@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
         height: 54,
         width: "72%",
     },
-    indicSolarLogo:{
+    bluenebaLogo:{
         height: 70,
         width: "52%",
         marginTop: 25,

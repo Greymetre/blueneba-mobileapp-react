@@ -106,7 +106,7 @@ const CustomerList = ({ route }: any) => {
       const token = store.getState()?.auth?.token;
 
       const res = await axios.get(
-        'https://indicsolar.fieldkonnect.io/api/getMyHierarchyUsers', // ← your endpoint
+        'https://blueneba.fieldkonnect.io/api/getMyHierarchyUsers', // ← your endpoint
         {
           headers: { Authorization: `Bearer ${token}` },
           params: {
@@ -156,7 +156,7 @@ const CustomerList = ({ route }: any) => {
     try {
       const token = store.getState()?.auth?.token;
 
-      const res = await axios.get('https://indicsolar.fieldkonnect.io/api/getPunchin', {
+      const res = await axios.get('https://blueneba.fieldkonnect.io/api/getPunchin', {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/json',
@@ -239,7 +239,7 @@ const CustomerList = ({ route }: any) => {
       const token = store.getState()?.auth?.token;
 
       const res = await axios.get(
-        'https://indicsolar.fieldkonnect.io/api/getCheckin',
+        'https://blueneba.fieldkonnect.io/api/getCheckin',
         {
           headers: { Authorization: `Bearer ${token}` },
           params: { page: 1, pageSize: 3 },

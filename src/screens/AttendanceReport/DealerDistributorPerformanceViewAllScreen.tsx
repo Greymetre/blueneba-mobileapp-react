@@ -39,7 +39,7 @@ type DealerSection = {
   data: DealerRow[];
 };
 
-const API_BASE = 'https://indicsolar.fieldkonnect.io/api';
+const API_BASE = 'https://blueneba.fieldkonnect.io/api';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const now = new Date();
 const currentYear = now.getFullYear();

@@ -138,7 +138,7 @@ const TourPlanPage = ({ navigation }: TourPlanPageProps) => {
     });
 
     if (searchName) params.append('search_name', searchName);
-    return `https://indicsolar.fieldkonnect.io/api/tour/userlist?${params.toString()}`;
+    return `https://blueneba.fieldkonnect.io/api/tour/userlist?${params.toString()}`;
   }, []);
 
   const resetTourUserList = () => {

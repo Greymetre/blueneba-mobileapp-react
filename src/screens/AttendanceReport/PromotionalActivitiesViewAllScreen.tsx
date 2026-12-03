@@ -25,7 +25,7 @@ type ActivityCounts = Record<string, number>;
 type ActivityRow = { id: number; name: string; activities: ActivityCounts; total: number };
 type ActivitySection = { title: string; data: ActivityRow[] };
 
-const API_URL = 'https://indicsolar.fieldkonnect.io/api/attendance/promotional-activities-report';
+const API_URL = 'https://blueneba.fieldkonnect.io/api/attendance/promotional-activities-report';
 const ACTIVITY_COLUMNS = [
   { key: 'mechanic_meet', label: 'Mech\nmeet' },
   { key: 'borer_meet', label: 'Borer\nmeet' },

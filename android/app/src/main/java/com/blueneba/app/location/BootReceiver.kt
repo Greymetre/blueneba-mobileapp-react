@@ -1,4 +1,4 @@
-package com.fieldkonnect.indicsolar.location
+package com.blueneba.app.location
 
 import android.content.BroadcastReceiver
 import android.content.Context

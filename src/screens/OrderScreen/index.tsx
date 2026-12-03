@@ -167,7 +167,7 @@ const OrderList = ({ navigation }: OrderListProps) => {
                 params.append("enddate", formatYYYYMMDD(end));
             }
 
-            const url = `https://indicsolar.fieldkonnect.io/api/getOrderList?${params.toString()}`;
+            const url = `https://blueneba.fieldkonnect.io/api/getOrderList?${params.toString()}`;
 
             console.log(url, 'ORDER API');
 

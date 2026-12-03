@@ -130,7 +130,7 @@ const RetailersPerformanceViewAllScreen = ({ navigation }: any) => {
     const token = store.getState()?.auth?.token;
     try {
       const res = await fetch(
-        'https://indicsolar.fieldkonnect.io/api/user-attendance-zone-branch',
+        'https://blueneba.fieldkonnect.io/api/user-attendance-zone-branch',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -204,7 +204,7 @@ const RetailersPerformanceViewAllScreen = ({ navigation }: any) => {
   const fetchAttendanceWithFilters = async (customFilters: any, tab?: any) => {
     const token = store.getState()?.auth?.token;
     try {
-      let url = 'https://indicsolar.fieldkonnect.io/api/sales/retailer-sales-summary?designation=' + (tab || 'asr').toLowerCase();
+      let url = 'https://blueneba.fieldkonnect.io/api/sales/retailer-sales-summary?designation=' + (tab || 'asr').toLowerCase();
 
       if (customFilters.branch) {
         url += `&branch=${encodeURIComponent(customFilters.branch)}`;

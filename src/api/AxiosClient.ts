@@ -4,8 +4,8 @@ import store from '../components/redux/Store';
 import { logout, setToken, setUser } from '../components/redux/slice/AuthSlice';
 import { navigationRef } from '../services/NavigationService';
 import { attachAxiosLogging } from './ApiLogger';
-export const BASE_URL = 'https://indicsolar.fieldkonnect.io/api/';
-export const BASE_IMAGE_URL = 'https://indicsolar.fieldkonnect.io/public/uploads/';
+export const BASE_URL = 'https://blueneba.fieldkonnect.io/api/';
+export const BASE_IMAGE_URL = 'https://blueneba.fieldkonnect.io/public/uploads/';
 export const IMAGE_BASE_URL = BASE_IMAGE_URL;
 // export const BASE_URL = 'http://127.0.0.1:8000/';
 

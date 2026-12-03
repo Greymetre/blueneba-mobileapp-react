@@ -1,4 +1,4 @@
-package com.fieldkonnect.indicsolar.location
+package com.blueneba.app.location
 
 import android.Manifest
 import android.app.AlarmManager
@@ -21,8 +21,8 @@ import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.fieldkonnect.indicsolar.MainActivity
-import com.fieldkonnect.indicsolar.R
+import com.blueneba.app.MainActivity
+import com.blueneba.app.R
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import org.json.JSONArray
@@ -325,7 +325,7 @@ class LocationForegroundService : Service() {
   private fun createNotificationChannel() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val channel = NotificationChannel(CHANNEL_ID, "Live location tracking", NotificationManager.IMPORTANCE_LOW).apply {
-      description = "Shows when FieldKonnect IndicSolar is tracking location after punch-in"
+      description = "Shows when Blueneba is tracking location after punch-in"
       setShowBadge(false)
     }
     getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -340,7 +340,7 @@ class LocationForegroundService : Service() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     return NotificationCompat.Builder(this, CHANNEL_ID)
-      .setContentTitle("FieldKonnect IndicSolar live location")
+      .setContentTitle("Blueneba live location")
       .setContentText(message)
       .setSmallIcon(R.mipmap.ic_launcher)
       .setOngoing(true)
@@ -401,7 +401,7 @@ class LocationForegroundService : Service() {
 
   companion object {
     private const val TAG = "FieldKonnectLocation"
-    private const val BASE_URL = "https://indicsolar.fieldkonnect.io/api/"
+    private const val BASE_URL = "https://blueneba.fieldkonnect.io/api/"
     private const val CHANNEL_ID = "fieldkonnect_live_location"
     private const val NOTIFICATION_ID = 9301
     private const val API_RESULT_NOTIFICATION_ID_BASE = 9400
@@ -409,10 +409,10 @@ class LocationForegroundService : Service() {
     private const val LOG_BODY_LIMIT = 500
     private const val NOTIFICATION_BODY_LIMIT = 220
 
-    const val ACTION_START = "com.fieldkonnect.indicsolar.location.START"
-    const val ACTION_STOP = "com.fieldkonnect.indicsolar.location.STOP"
-    const val ACTION_SYNC = "com.fieldkonnect.indicsolar.location.SYNC"
-    const val ACTION_CAPTURE_NOW = "com.fieldkonnect.indicsolar.location.CAPTURE_NOW"
+    const val ACTION_START = "com.blueneba.app.location.START"
+    const val ACTION_STOP = "com.blueneba.app.location.STOP"
+    const val ACTION_SYNC = "com.blueneba.app.location.SYNC"
+    const val ACTION_CAPTURE_NOW = "com.blueneba.app.location.CAPTURE_NOW"
     const val EXTRA_TOKEN = "token"
     const val EXTRA_USER_DATA = "userData"
   }

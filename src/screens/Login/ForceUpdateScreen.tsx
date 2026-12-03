@@ -9,8 +9,8 @@ import { colors } from '../../utils/Colors';
 
 const DEFAULT_STORE_URL =
   Platform.OS === 'android'
-  ? 'https://play.google.com/store/apps/details?id=com.fieldkonnect.indicsolar'
-  : 'https://apps.apple.com/us/search?term=FieldKonnect%20IndicSolar';
+  ? 'https://play.google.com/store/apps/details?id=com.blueneba.app'
+  : 'https://apps.apple.com/us/search?term=blueneba';
 
 type Props = {storeUrl?: string | null; onRetry?: () => Promise<void>};
 
@@ -71,7 +71,7 @@ const ForceUpdateScreen = ({storeUrl, onRetry}: Props) => {
             size={16}
             lineHeight={27}
           >
-            A new version of FieldKonnect IndicSolar is now available.
+            A new version of Blueneba is now available.
             {'\n\n'}
             Please update the app to continue using the latest features,
             improvements, and security updates.

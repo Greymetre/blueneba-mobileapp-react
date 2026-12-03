@@ -1,8 +1,8 @@
-package com.fieldkonnect.indicsolar.location
+package com.blueneba.app.location
 
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
-import com.fieldkonnect.indicsolar.BuildConfig
+import com.blueneba.app.BuildConfig
 
 class AppInfoModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {

@@ -65,7 +65,7 @@ const NotificationRow = ({notification, onPress, rightAccessory}: Props) => {
       <View style={styles.copy}>
         <View style={styles.titleLine}>
           <AppText size={16} color="#172451" family={notification.read ? 'InterSemiBold' : 'InterBold'} numLines={1} style={styles.title}>
-            {notification.type || 'FieldKonnect IndicSolar'}
+            {notification.type || 'Blueneba'}
           </AppText>
           {!notification.read && <View style={styles.unreadDot} />}
         </View>

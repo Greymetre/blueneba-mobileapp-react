@@ -128,9 +128,9 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
             source={require('../../assets/images/FieldKonnectLogo.png')}
           />
           <FastImage
-            style={styles.indicSolarLogo}
+            style={styles.bluenebaLogo}
             resizeMode="contain"
-            source={require('../../assets/images/IndicSolarLogo.png')}
+            source={require('../../assets/images/BluenebaTechnologiesLogo.png')}
           />
         </View>
 
